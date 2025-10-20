@@ -1,9 +1,10 @@
-openai
 elevenlabs
 pyaudio
 numpy
-deepinfra
 scipy
 requests
 dotenv
 faster-whisper
+groq
+playsound
+edge-tts
