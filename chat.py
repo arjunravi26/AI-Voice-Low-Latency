@@ -61,21 +61,17 @@ def generate_response(
         system_prompt = f"Complete Response in {min_word} to {max_word} words"
         client = get_client()
 
-        stream = client.chat.completions.create(
+        chat_completion  = client.chat.completions.create(
             messages=[{"role": "user", "content": system_prompt + query}],
             temperature=temperature,
             model=model,
-            stream=True,
         )
-
-        for chunk in stream:
-            content = chunk.choices[0].delta.content
-            if content:
-                yield content
         print(f"\nModel takes {time.perf_counter() - start_time}s to complete.")
 
+        return chat_completion.choices[0].message.content
+
     except Exception as e:
-        yield "[Error: Unable to fetch model response]"
+        return "[Error: Unable to fetch model response]"
 
 
 if __name__ == "__main__":
