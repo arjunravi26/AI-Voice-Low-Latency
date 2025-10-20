@@ -9,19 +9,14 @@ SAMPLE_RATE = 16000
 DISTIL_MODEL_NAME = "distil-medium.en"
 DEFAULT_DURATION = 5
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='[%(asctime)s] %(levelname)s: %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 
 try:
     model = WhisperModel(DISTIL_MODEL_NAME, device="cpu", compute_type="int8")
     pipeline = BatchedInferencePipeline(model=model)
-    logger.info(f"Loaded ASR model: {DISTIL_MODEL_NAME}")
+    print(f"Loaded ASR model: {DISTIL_MODEL_NAME}")
 except Exception as e:
-    logger.error(f"Failed to load ASR model: {e}")
+    print(f"Failed to load ASR model: {e}")
     raise e
 
 
@@ -43,15 +38,15 @@ def record_audio(duration=DEFAULT_DURATION, sample_rate=SAMPLE_RATE):
                         rate=sample_rate,
                         input=True,
                         frames_per_buffer=CHUNK)
-        logger.info(f"Recording audio for {duration} seconds...")
+        print(f"Recording audio for {duration} seconds...")
         for _ in range(0, int(sample_rate / CHUNK * duration)):
             data = stream.read(CHUNK, exception_on_overflow=False)
             frames.append(data)
-        logger.info("Recording complete.")
+        print("Recording complete.")
         audio = np.frombuffer(b''.join(frames), dtype=np.int16)
         return audio
     except Exception as e:
-        logger.error(f"Error recording audio: {e}")
+        print(f"Error recording audio: {e}")
         return None
     finally:
         if stream:
@@ -59,7 +54,7 @@ def record_audio(duration=DEFAULT_DURATION, sample_rate=SAMPLE_RATE):
                 stream.stop_stream()
                 stream.close()
             except Exception as e:
-                logger.warning(f"Error closing stream: {e}")
+                print(f"Error closing stream: {e}")
         p.terminate()
 
 
@@ -69,7 +64,7 @@ def transcribe_audio(audio):
     Returns the transcription string.
     """
     if audio is None or len(audio) == 0:
-        logger.warning("No audio provided for transcription.")
+        print("No audio provided for transcription.")
         return ""
 
     try:
@@ -80,7 +75,7 @@ def transcribe_audio(audio):
         full_text = " ".join([seg.text for seg in segments])
         return full_text
     except Exception as e:
-        logger.error(f"Error during transcription: {e}")
+        print(f"Error during transcription: {e}")
         return ""
 
 
@@ -88,17 +83,17 @@ def main():
     start_time = time.perf_counter()
     audio = record_audio(duration=DEFAULT_DURATION)
     if audio is None:
-        logger.error("Recording failed. Exiting.")
+        print("Recording failed. Exiting.")
         return
 
     model_start = time.perf_counter()
     transcript = transcribe_audio(audio)
     model_end = time.perf_counter()
 
-    logger.info(f"Transcription complete: {transcript}")
-    logger.info(
+    print(f"Transcription complete: {transcript}")
+    print(
         f"Total pipeline time: {time.perf_counter() - start_time:.2f}s")
-    logger.info(f"ASR inference time: {model_end - model_start:.2f}s")
+    print(f"ASR inference time: {model_end - model_start:.2f}s")
 
 
 if __name__ == "__main__":
